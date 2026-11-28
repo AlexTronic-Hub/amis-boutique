@@ -1450,8 +1450,7 @@ const AMIS_LOGO_B64 = "iVBORw0KGgoAAAANSUhEUgAAAWgAAADFCAAAAABcezeNAAAHi0lEQVR42
             const cantidad = Number(item.quantity) || 0;
             const precio = Number(item.price) || 0;
             agregar(linea(item.name) + "\n");
-            if (item.size) agregar("  Talla: " + linea(item.size) + "
-"); const cant = cantidad.toFixed(1).padStart(5, " ");
+            if (item.size) agregar("  Talla: " + linea(item.size) + "\n"); const cant = cantidad.toFixed(1).padStart(5, " ");
             const pu = dinero(precio).padStart(8, " ");
             const imp = dinero(cantidad * precio).padStart(9, " ");
             agregar("     " + cant + pu + imp + "\n");
