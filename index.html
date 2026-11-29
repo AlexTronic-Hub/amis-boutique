@@ -1180,10 +1180,10 @@
                             reader.onerror = () => resolve(""); reader.readAsDataURL(file);
                         });
                         colors.push({ hex, name: cname, image: compressedBase64 });
-                        images.push(compressedBase64);
+                        images.push(compressedBase64); } else { colors.push({ hex, name: cname, image: '' });
                     }
                 }
-                const sizes = obtenerTallasNuevoProducto(); await addDoc(collection(window.FB_Db, "products"), { name, description, cost, price, category, colors, images, sizes, createdAt: new Date() });
+                colors.forEach(c => { if (!c.image && images[0]) c.image = images[0]; }); const sizes = obtenerTallasNuevoProducto(); await addDoc(collection(window.FB_Db, "products"), { name, description, cost, price, category, colors, images, sizes, createdAt: new Date() });
                 showToast(`¡Producto guardado! Precio: $${price} MXN`); limpiarColorPicked(); document.querySelectorAll('.new-prod-size').forEach(function(cb){cb.checked=false;}); var _cs=document.getElementById('new-prod-custom-sizes'); if(_cs)_cs.innerHTML='';
                 loadCategoryProducts(category);
             } catch (e) { showToast("Error al subir.", "error"); }
@@ -1261,7 +1261,7 @@
             if (p.colors?.length > 0) {
                 colorsHtml = `<div class="flex items-center space-x-2">`;
                 p.colors.forEach((c, idx) => {
-                    colorsHtml += `<button onclick="changeDynamicColor('${prodId}', '${c.image}', '${c.name}', this)" class="w-6 h-6 rounded-full border-2 ${idx === 0 ? 'border-black' : 'border-transparent'} color-btn-${prodId}" style="background-color: ${c.hex};" title="${c.name}"></button>`;
+                    colorsHtml += `<button onclick="changeDynamicColor('${prodId}', '${c.image || defaultImg}', '${c.name}', this)" class="w-6 h-6 rounded-full border-2 ${idx === 0 ? 'border-black' : 'border-transparent'} color-btn-${prodId}" style="background-color: ${c.hex};" title="${c.name}"></button>`;
                 });
                 colorsHtml += `</div>`;
             }
