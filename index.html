@@ -1159,10 +1159,10 @@
             try {
                 const { collection, addDoc } = window.FB_Methods;
                 for (let row of colorRows) {
-                    const hex = row.querySelector('.color-hex-input').value.trim() || '#000000';
-                    const cname = row.querySelector('.color-name-input').value.trim() || 'Único';
+                    const hex = row.querySelector('.color-hex-input')?.value.trim() || '#000000';
+                    const cname = row.querySelector('.color-name-input')?.value.trim() || 'Único';
                     const fileInput = row.querySelector('.file-input-prod');
-                    if (fileInput.files.length > 0) {
+                    if (fileInput?.files?.length > 0) {
                         const file = fileInput.files[0];
                         const compressedBase64 = await new Promise((resolve) => {
                             const reader = new FileReader();
@@ -1183,10 +1183,10 @@
                         images.push(compressedBase64); } else { colors.push({ hex, name: cname, image: '' });
                     }
                 }
-                colors.forEach(c => { if (!c.image && images[0]) c.image = images[0]; }); const sizes = obtenerTallasNuevoProducto(); await addDoc(collection(window.FB_Db, "products"), { name, description, cost, price, category, colors, images, sizes, createdAt: new Date() });
+                 const sizes = obtenerTallasNuevoProducto(); await addDoc(collection(window.FB_Db, "products"), { name, description, cost, price, category, colors, images, sizes, createdAt: new Date() });
                 showToast(`¡Producto guardado! Precio: $${price} MXN`); limpiarColorPicked(); document.querySelectorAll('.new-prod-size').forEach(function(cb){cb.checked=false;}); var _cs=document.getElementById('new-prod-custom-sizes'); if(_cs)_cs.innerHTML='';
                 loadCategoryProducts(category);
-            } catch (e) { showToast("Error al subir.", "error"); }
+            } catch (e) { console.error(e); showToast("Error al subir.", "error"); }
         }
 
         function abrirModalEdicionSegura(prodId, encodedName, currentPrice, encodedDesc, currentCost) {
