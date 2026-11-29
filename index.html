@@ -1123,7 +1123,7 @@
                 const { doc, getDoc } = window.FB_Methods;
                 const pSnap = await getDoc(doc(window.FB_Db, "products", prodId));
                 if (pSnap.exists()) {
-                    const prodData = { id: pSnap.id, ...pSnap.data() }; const detallesEsc = (prodData.details || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;'); const detallesHtml = detallesEsc ? '<div class="col-span-full bg-white rounded-2xl p-5 mt-4 text-left"><h3 class="font-serif font-bold text-lg mb-2">Detalles</h3><p class="text-sm text-gray-700 whitespace-pre-wrap">' + detallesEsc + '</p></div>' : ''; gridEl.innerHTML = renderProductCardHTML(prodData) + detallesHtml;
+                    const prodData = { id: pSnap.id, ...pSnap.data() }; const detallesEsc = (prodData.details || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;'); const detallesHtml = (prodData.details || '').trim() ? '<div class="col-span-full bg-white rounded-2xl p-5 mt-4 text-left"><h3 class="font-serif font-bold text-lg mb-2">Detalles</h3><p class="text-sm text-gray-700 whitespace-pre-wrap">' + detallesEsc + '</p></div>' : ''; gridEl.innerHTML = renderProductCardHTML(prodData) + detallesHtml;
                 } else {
                     gridEl.innerHTML = '<p class="text-gray-500 italic py-8 text-center col-span-full">El producto no existe.</p>';
                 }
