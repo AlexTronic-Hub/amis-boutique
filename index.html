@@ -1179,7 +1179,7 @@
             document.getElementById('edit-prod-name').value = decodeURIComponent(encodedName);
             document.getElementById('edit-prod-price').value = currentPrice;
             document.getElementById('edit-prod-cost').value = currentCost || '';
-            document.getElementById('edit-prod-desc').value = decodeURIComponent(encodedDesc); document.getElementById('edit-prod-details').value = encodedDetails ? decodeURIComponent(encodedDetails) : '';
+            document.getElementById('edit-prod-desc').value = decodeURIComponent(encodedDesc); var _detEl=document.getElementById('edit-prod-details'); var _detIni=encodedDetails?decodeURIComponent(encodedDetails):''; if(_detEl)_detEl.value=_detIni; (async()=>{try{if(window.FB_Methods&&window.FB_Db&&_detEl){var _s=await window.FB_Methods.getDoc(window.FB_Methods.doc(window.FB_Db,"products",prodId));if(_s.exists()&&_detEl.value===_detIni)_detEl.value=_s.data().details||'';}}catch(e){}})();
             document.getElementById('edit-product-modal').classList.remove('hidden');
         }
 
