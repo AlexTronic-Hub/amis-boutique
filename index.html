@@ -339,7 +339,7 @@
                         <span class="font-serif text-xl tracking-wider font-bold">Menú</span>
                         <button onclick="toggleMobileMenu()" class="p-2 rounded-md hover:bg-gray-100">✕</button>
                     
-                    <nav class="mt-6 space-y-4">
+                    </div><nav class="mt-6 space-y-4">
                         <!-- PANEL ADMIN -->
                                    <div id="menu-admin-wrapper" class="hidden">
                             <button id="admin-menu-toggle-btn" class="w-full flex items-center justify-between py-2 text-left font-serif font-bold text-black text-base hover:opacity-75 transition tracking-wide">
@@ -347,7 +347,6 @@
                                 <svg id="admin-menu-arrow" class="w-4 h-4 transform transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
                             </button>
                             <div id="admin-menu-submenu" class="hidden pl-4 mt-2 space-y-3 border-l-2 border-black text-xs"><div><button onclick="openAdminProductsModal(); toggleMobileMenu();" class="w-full text-left px-4 py-2 text-xs font-bold text-gray-800 hover:bg-gray-50">Administrar Productos</button></div>
-                                <div>
                                     
                                 <div>
                                     <button onclick="openAddProductModal(); toggleMobileMenu();" class="w-full flex items-center justify-between py-1.5 font-bold text-black"><span>Agregar Nuevo Producto</span></button>
@@ -456,7 +455,7 @@
                                     </div>
                                 </div>
                                 <div class="pt-2">
-                                    <div><button onclick="openCollectionsManager(); toggleMobileMenu();" class="w-full text-left px-4 py-2 text-xs font-bold text-gray-800 hover:bg-gray-50">Colecciones</button></div><button onclick="handleLogout()" class="w-full bg-gray-100 text-red-600 py-2 rounded-full text-[11px] tracking-widest uppercase hover:bg-red-50 transition font-medium">Cerrar Sesión</button>
+                                    <button onclick="handleLogout()" class="w-full bg-gray-100 text-red-600 py-2 rounded-full text-[11px] tracking-widest uppercase hover:bg-red-50 transition font-medium">Cerrar Sesión</button>
                                 </div>
                             </div>
                         </div>
