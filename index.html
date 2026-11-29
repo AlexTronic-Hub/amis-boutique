@@ -216,7 +216,7 @@
                     </div>
                     <div>
                         <label class="block font-bold uppercase text-gray-700 mb-1">Descripción</label>
-                        <textarea id="edit-prod-desc" rows="2" class="w-full p-2.5 border border-gray-200 rounded-xl focus:outline-none focus:border-black"></textarea>
+                        <textarea id="edit-prod-desc" rows="2" class="w-full p-2.5 border border-gray-200 rounded-xl focus:outline-none focus:border-black"></textarea>             <textarea id="edit-prod-details" placeholder="Detalles (opcional)" rows="2" class="w-full p-2.5 border border-gray-200 rounded-xl focus:outline-none focus:border-black"></textarea>
                     </div>
                 </div>
                 <button onclick="guardarEdicionRapidaProducto()" class="w-full bg-black text-white py-3 rounded-full text-xs tracking-widest uppercase hover:bg-gray-800 transition">Guardar Cambios</button>
@@ -372,7 +372,7 @@
                                     </button>
                                     <div id="admin-add-sub" class="hidden pl-3 mt-2 space-y-2 border-l border-black pr-1">
                                         <input type="text" id="new-prod-name" placeholder="Nombre del producto" class="w-full p-2 border rounded-md text-xs">
-                                        <textarea id="new-prod-desc" placeholder="Descripción" rows="2" class="w-full p-2 border rounded-md text-xs"></textarea>
+                                        <textarea id="new-prod-desc" placeholder="Descripción" rows="2" class="w-full p-2 border rounded-md text-xs"></textarea>             <textarea id="new-prod-details" placeholder="Detalles (opcional)" rows="2" class="w-full p-2 border rounded-md text-xs"></textarea>
                                         
                                         <div class="bg-emerald-50 p-2 rounded-md border border-emerald-200 space-y-1">
                                             <label class="block text-[10px] font-bold uppercase text-emerald-900">Costo del Producto ($ MXN)</label>
@@ -1118,12 +1118,12 @@
             dynView.classList.remove('hidden');
             const headerEl = document.getElementById('category-header');
             const gridEl = document.getElementById('products-grid');
-            headerEl.innerHTML = `<h2 class="text-2xl font-serif font-bold mb-4">Detalle del Producto</h2>`;
+            headerEl.innerHTML = `<button type="button" onclick="if(window.history.length>1){history.back()}else{window.location.href=window.location.pathname}" class="mb-4 bg-black text-white px-4 py-2 rounded-full text-xs tracking-widest uppercase">← Volver a los productos</button><h2 class="text-2xl font-serif font-bold mb-4">Detalle del Producto</h2>`;
             try {
                 const { doc, getDoc } = window.FB_Methods;
                 const pSnap = await getDoc(doc(window.FB_Db, "products", prodId));
                 if (pSnap.exists()) {
-                    gridEl.innerHTML = renderProductCardHTML({ id: pSnap.id, ...pSnap.data() });
+                    const prodData = { id: pSnap.id, ...pSnap.data() }; const detallesEsc = (prodData.details || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;'); const detallesHtml = detallesEsc ? '<div class="col-span-full bg-white rounded-2xl p-5 mt-4 text-left"><h3 class="font-serif font-bold text-lg mb-2">Detalles</h3><p class="text-sm text-gray-700 whitespace-pre-wrap">' + detallesEsc + '</p></div>' : ''; gridEl.innerHTML = renderProductCardHTML(prodData) + detallesHtml;
                 } else {
                     gridEl.innerHTML = '<p class="text-gray-500 italic py-8 text-center col-span-full">El producto no existe.</p>';
                 }
@@ -1132,7 +1132,7 @@
 
         async function comprimirImagen(file){if(!file)return"";try{const original=await new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(r.result);r.onerror=reject;r.readAsDataURL(file);});const img=await new Promise((resolve,reject)=>{const i=new Image();i.onload=()=>resolve(i);i.onerror=reject;i.src=original;});const scale=img.width>1000?1000/img.width:1;const canvas=document.createElement('canvas');canvas.width=Math.round(img.width*scale);canvas.height=Math.round(img.height*scale);const ctx=canvas.getContext('2d');ctx.drawImage(img,0,0,canvas.width,canvas.height);return canvas.toDataURL('image/jpeg',0.75);}catch(e){return await new Promise((resolve)=>{const r=new FileReader();r.onload=()=>resolve(r.result);r.onerror=()=>resolve("");r.readAsDataURL(file);});}} function getProductSizes(p){return (p && Array.isArray(p.sizes) && p.sizes.length) ? p.sizes : ["Unitalla"];} function obtenerTallasNuevoProducto(){var vals=[];document.querySelectorAll('.new-prod-size:checked, .new-prod-size-custom:checked').forEach(function(cb){var v=(cb.value||'').trim();if(v && vals.indexOf(v)===-1) vals.push(v);});return vals.length ? vals : ["Unitalla"];} function agregarTallaPersonalizadaNuevo(){var inp=document.getElementById('new-prod-custom-size');var v=(inp.value||'').trim();if(!v) return;var box=document.getElementById('new-prod-custom-sizes');var lbl=document.createElement('label');lbl.className='flex items-center gap-1 text-[11px] bg-gray-100 rounded px-2 py-1';lbl.innerHTML='<input type="checkbox" class="new-prod-size-custom" checked value="'+v.replace(/"/g,'&quot;')+'"> '+v;box.appendChild(lbl);inp.value='';} function selectProductSize(btn){var m=(btn.className||'').match(/size-btn-([A-Za-z0-9_-]+)/);var prodId=m?m[1]:'';document.querySelectorAll('.size-btn-'+prodId).forEach(function(b){b.classList.remove('size-selected');b.style.background='';b.style.color='';});btn.classList.add('size-selected');btn.style.background='#000';btn.style.color='#fff';} let specialProductsCache=[]; async function guardarNuevoProducto() {
             const name = document.getElementById('new-prod-name').value.trim();
-            const description = document.getElementById('new-prod-desc').value.trim();
+            const description = document.getElementById('new-prod-desc').value.trim(); const details = document.getElementById('new-prod-details')?.value.trim() || '';
             const costVal = document.getElementById('new-prod-cost').value.trim();
             const category = document.getElementById('new-prod-cat').value;
             if (!name || !costVal) { showToast("Ingresa nombre y costo.", "error"); return; }
@@ -1168,18 +1168,18 @@
                         images.push(compressedBase64); } else { colors.push({ hex, name: cname, image: '' });
                     }
                 }
-                 const sizes = obtenerTallasNuevoProducto(); const _b64Bytes=(images.reduce((s,x)=>s+(x?x.length:0),0)+colors.reduce((s,c)=>s+(c.image?c.image.length:0),0))*3/4; if(_b64Bytes>900*1024){showToast("Las fotos pesan demasiado. Sube fotos más pequeñas o con menos colores con foto propia.","error");return;} await addDoc(collection(window.FB_Db, "products"), { name, description, cost, price, category, colors, images, sizes, createdAt: new Date() });
+                 const sizes = obtenerTallasNuevoProducto(); const _b64Bytes=(images.reduce((s,x)=>s+(x?x.length:0),0)+colors.reduce((s,c)=>s+(c.image?c.image.length:0),0))*3/4; if(_b64Bytes>900*1024){showToast("Las fotos pesan demasiado. Sube fotos más pequeñas o con menos colores con foto propia.","error");return;} await addDoc(collection(window.FB_Db, "products"), { name, description, details, cost, price, category, colors, images, sizes, createdAt: new Date() });
                 showToast(`¡Producto guardado! Precio: $${price} MXN`); limpiarColorPicked();var _f1=document.getElementById('new-prod-name');if(_f1)_f1.value='';var _f2=document.getElementById('new-prod-desc');if(_f2)_f2.value='';var _f3=document.getElementById('new-prod-cost');if(_f3)_f3.value='';var _cr=document.getElementById('color-rows-container');if(_cr){_cr.innerHTML='';addColorRow();var _nr=_cr.querySelector('.color-row');if(_nr){var _hx=_nr.querySelector('.color-hex-input');if(_hx)_hx.value='';var _nm=_nr.querySelector('.color-name-input');if(_nm)_nm.value='';var _fi=_nr.querySelector('.file-input-prod');if(_fi)_fi.value='';var _pv=_nr.querySelector('.color-preview-img');if(_pv){_pv.src='';_pv.classList.add('hidden');}var _cp=_nr.querySelector('.color-picker-input');if(_cp)_cp.value='#000000';}} document.querySelectorAll('.new-prod-size').forEach(function(cb){cb.checked=false;}); var _cs=document.getElementById('new-prod-custom-sizes'); if(_cs)_cs.innerHTML='';
                 loadCategoryProducts(category);
             } catch (e) { console.error(e); showToast("Error al subir.", "error"); }
         }
 
-        function abrirModalEdicionSegura(prodId, encodedName, currentPrice, encodedDesc, currentCost) {
+        function abrirModalEdicionSegura(prodId, encodedName, currentPrice, encodedDesc, currentCost, encodedDetails) {
             document.getElementById('edit-prod-id').value = prodId;
             document.getElementById('edit-prod-name').value = decodeURIComponent(encodedName);
             document.getElementById('edit-prod-price').value = currentPrice;
             document.getElementById('edit-prod-cost').value = currentCost || '';
-            document.getElementById('edit-prod-desc').value = decodeURIComponent(encodedDesc);
+            document.getElementById('edit-prod-desc').value = decodeURIComponent(encodedDesc); document.getElementById('edit-prod-details').value = encodedDetails ? decodeURIComponent(encodedDetails) : '';
             document.getElementById('edit-product-modal').classList.remove('hidden');
         }
 
@@ -1190,10 +1190,10 @@
             const newName = document.getElementById('edit-prod-name').value.trim();
             const newPrice = Number(document.getElementById('edit-prod-price').value);
             const newCostVal = document.getElementById('edit-prod-cost').value.trim();
-            const newDesc = document.getElementById('edit-prod-desc').value.trim();
+            const newDesc = document.getElementById('edit-prod-desc').value.trim(); const newDetails = document.getElementById('edit-prod-details')?.value.trim() || '';
             try {
                 const { doc, updateDoc } = window.FB_Methods;
-                await updateDoc(doc(window.FB_Db, "products", prodId), { name: newName, price: newPrice, description: newDesc, cost: newCostVal ? Number(newCostVal) : 0 });
+                await updateDoc(doc(window.FB_Db, "products", prodId), { name: newName, price: newPrice, description: newDesc, details: newDetails, cost: newCostVal ? Number(newCostVal) : 0 });
                 showToast("¡Actualizado con éxito!");
                 toggleEditProductModal();
                 location.reload();
@@ -1254,7 +1254,7 @@
             if (userData && userData.role === 'admin') {
                 adminControls = `
                     <div class="mt-3 pt-3 border-t flex items-center justify-between text-xs">
-                        <button onclick="abrirModalEdicionSegura('${prodId}', '${encodeURIComponent(p.name)}', ${p.price}, '${encodeURIComponent(p.description || '')}', '${p.cost || ''}')" class="text-blue-600 font-bold">✏️ Editar</button>
+                        <button onclick="abrirModalEdicionSegura('${prodId}', '${encodeURIComponent(p.name)}', ${p.price}, '${encodeURIComponent(p.description || '')}', '${p.cost || ''}', '${encodeURIComponent(p.details || '')}}')" class="text-blue-600 font-bold">✏️ Editar</button>
                         <button onclick="eliminarProducto('${prodId}')" class="text-red-600 font-bold">🗑️ Eliminar</button>
                     </div>
                 `;
@@ -1272,7 +1272,7 @@
                         <div class="mt-4 flex items-center justify-between"><span class="text-xl font-semibold">$${p.price} MXN</span><div class="flex items-center gap-2">${colorsHtml}<button type="button" onclick="shareProduct('${prodId}', '${encodeURIComponent(p.name)}', event)" class="w-8 h-8 rounded-full border border-gray-200 flex items-center justify-center text-gray-600 hover:text-black hover:border-gray-400 transition shrink-0" title="Compartir" aria-label="Compartir producto"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.6" y1="10.8" x2="15.4" y2="6.2"/><line x1="8.6" y1="13.2" x2="15.4" y2="17.8"/></svg></button></div>${sizesHtml}
                     </div>
                     <div>
-                        <button onclick="addDynamicToCart('${p.name}', ${p.price}, '${prodId}', '${_sizes.length===1 ? encodeURIComponent(_sizes[0]) : ''}')" class="mt-4 w-full bg-black text-white py-3 rounded-full text-xs tracking-widest uppercase hover:bg-gray-800 transition">Añadir al Carrito</button>
+                        <button onclick="window.location.href='?producto=${prodId}'" class="mt-3 w-full bg-white border border-black text-black py-2.5 rounded-full text-xs tracking-widest uppercase hover:bg-gray-100 transition">Ver detalles</button><button onclick="addDynamicToCart('${p.name}', ${p.price}, '${prodId}', '${_sizes.length===1 ? encodeURIComponent(_sizes[0]) : ''}')" class="mt-4 w-full bg-black text-white py-3 rounded-full text-xs tracking-widest uppercase hover:bg-gray-800 transition">Añadir al Carrito</button>
                         ${adminControls}
                     </div>
                 </div>
