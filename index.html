@@ -346,10 +346,10 @@
                                 <span>Panel de Administración</span>
                                 <svg id="admin-menu-arrow" class="w-4 h-4 transform transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
                             </button>
-                            <div id="admin-menu-submenu" class="hidden pl-4 mt-2 space-y-3 border-l-2 border-black text-xs"><div><button onclick="openAdminProductsModal(); toggleMobileMenu();" class="w-full text-left px-4 py-2 text-xs font-bold text-gray-800 hover:bg-gray-50">Administrar Productos</button></div>
+                            <div id="admin-menu-submenu" class="hidden pl-2 mt-2 space-y-1 border-l-2 border-black text-xs"><div><button onclick="openAdminProductsModal(); toggleMobileMenu();" class="w-full flex items-center gap-3 px-3 py-2 text-xs font-bold text-gray-800 hover:bg-gray-50"><svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"></path></svg><span>Administrar Productos</span></button></div>
                                     
                                 <div>
-                                    <button onclick="openAddProductModal(); toggleMobileMenu();" class="w-full flex items-center justify-between py-1.5 font-bold text-black"><span>Agregar Nuevo Producto</span></button>
+                                    <button onclick="openAddProductModal(); toggleMobileMenu();" class="w-full flex items-center gap-3 px-3 py-2 text-xs font-bold text-gray-800 hover:bg-gray-50"><svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg><span>Agregar Nuevo Producto</span></button>
                                         
                                         
                                     </button>
@@ -400,13 +400,13 @@
                                 </div>
 
                                 <div>
-                                    <button onclick="openAdminOrdersModal(); toggleMobileMenu();" class="w-full py-1.5 font-bold text-gray-900 text-left hover:text-black">
-                                        📋 Administrar Pedidos
-                                    </button></div><div><button onclick="irAContaduria(); toggleMobileMenu();" class="w-full py-1.5 font-bold text-gray-900 text-left hover:text-black">Contaduría</button>
+                                    <button onclick="openAdminOrdersModal(); toggleMobileMenu();" class="w-full flex items-center gap-3 px-3 py-2 text-xs font-bold text-gray-800 hover:bg-gray-50"><svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"></path></svg><span>
+                                        Administrar Pedidos</span>
+                                    </button></div><div><button onclick="irAContaduria(); toggleMobileMenu();" class="w-full flex items-center gap-3 px-3 py-2 text-xs font-bold text-gray-800 hover:bg-gray-50"><svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"></path></svg><span>Contaduría</span></button>
                                 </div>
 
-                                <div class="pt-2">
-                                    <div><button onclick="openCollectionsManager(); toggleMobileMenu();" class="w-full text-left px-4 py-2 text-xs font-bold text-gray-800 hover:bg-gray-50">Colecciones</button></div><button onclick="handleLogout()" class="w-full bg-gray-100 text-red-600 py-2 rounded-full text-[11px] tracking-widest uppercase hover:bg-red-50 transition font-medium">Cerrar Sesión</button>
+                                <div>
+                                    <div><button onclick="openCollectionsManager(); toggleMobileMenu();" class="w-full flex items-center gap-3 px-3 py-2 text-xs font-bold text-gray-800 hover:bg-gray-50"><svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"></path></svg><span>Colecciones</span></button></div><button onclick="handleLogout()" class="w-full flex items-center gap-3 px-3 py-2 text-xs font-bold text-red-600 hover:bg-red-50"><svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"></path></svg><span>Cerrar Sesión</span></button>
                                 </div>
                             </div>
                         </div>
@@ -454,7 +454,7 @@
                                         </button>
                                     </div>
                                 </div>
-                                <div class="pt-2">
+                                <div>
                                     <button onclick="handleLogout()" class="w-full bg-gray-100 text-red-600 py-2 rounded-full text-[11px] tracking-widest uppercase hover:bg-red-50 transition font-medium">Cerrar Sesión</button>
                                 </div>
                             </div>
