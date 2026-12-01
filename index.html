@@ -18,7 +18,11 @@
 
     <!-- Librería para generar PDFs (html2pdf.js) -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script> <script src="https://cdn.jsdelivr.net/npm/qz-tray@2.2.4/qz-tray.js"></script>
-
+<script>
+    qz.security.setCertificatePromise(function(resolve, reject) { fetch('/digital-certificate.txt', {cache: 'no-store'}).then(function(r) { r.ok ? resolve(r.text()) : reject(r.text()); }); });
+    qz.security.setSignatureAlgorithm('SHA512');
+    qz.security.setSignaturePromise(function(toSign) { return function(resolve, reject) { fetch('/api/firmar-qz', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({request: toSign})}).then(function(r) { r.ok ? resolve(r.text()) : reject(r.text()); }); }; });
+</script>
     <!-- Firebase SDKs (Auth, Firestore y Storage) -->
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
