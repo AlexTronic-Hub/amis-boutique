@@ -95,7 +95,7 @@
               padding: 0 !important;
           }
       }
-    footer{background-color:#000000 !important;color:#ffffff !important;width:100vw;margin-left:calc(50% - 50vw);margin-right:calc(50% - 50vw);margin-bottom:-2rem !important;box-sizing:border-box;}body{overflow-x:clip;}footer p,footer a,footer span,footer div,footer h1,footer h2,footer h3,footer h4,footer h5,footer h6{color:#ffffff !important;}footer a{color:#ffffff !important;}footer svg{color:#ffffff !important;}footer .amis-logo-title{color:#ffffff !important;}footer .amis-logo-subtitle{color:#ffffff !important;}footer{border-top-color:#333333 !important;} </style>
+    footer{background-color:#4D160F !important;color:#EFEAD7 !important;width:100vw;margin-left:calc(50% - 50vw);margin-right:calc(50% - 50vw);margin-bottom:-2rem !important;box-sizing:border-box;}body{overflow-x:clip;}footer p,footer a,footer span,footer div,footer h1,footer h2,footer h3,footer h4,footer h5,footer h6{color:#EFEAD7 !important;}footer a{color:#EFEAD7 !important;}footer svg{color:#EFEAD7 !important;}footer .amis-logo-title{color:#EFEAD7 !important;}footer .amis-logo-subtitle{color:#EFEAD7 !important;}footer{border-top-color:#333333 !important;}header{background-color:#4D160F !important;color:#EFEAD7 !important;border-bottom-color:#333333 !important;}header button,header a,header span,header svg{color:#EFEAD7 !important;}header .amis-logo-title{color:#EFEAD7 !important;}header .amis-logo-subtitle{color:#EFEAD7 !important;}header #cart-count{background-color:#EFEAD7 !important;color:#4D160F !important;}header button:hover{background-color:rgba(239,234,215,0.12) !important;} </style>
 </head>
 <body class="bg-gray-50 text-gray-900 font-sans">
     
@@ -173,7 +173,7 @@
     </div>
 
     <!-- HEADER / NAVEGACIÓN -->
-    <header class="sticky top-0 z-50 bg-white border-b border-gray-200 shadow-sm">
+    <header class="sticky top-0 z-50 bg-[#4D160F] border-b border-gray-200 shadow-sm text-[#EFEAD7]">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
             
             <button id="menu-btn" onclick="toggleMobileMenu()" class="p-2 rounded-md focus:outline-none hover:bg-gray-100 transition">
@@ -663,7 +663,7 @@
                         <span>Total:</span>
                         <span id="cart-total">$0 MXN</span>
                     </div>
-                    <button id="cart-action-btn" onclick="handleCartNext()" class="w-full bg-black text-white py-3 rounded-full text-xs tracking-widest uppercase hover:bg-gray-800 transition">Ir a Pagar</button>
+                    <button id="cart-action-btn" onclick="handleCartNext()" class="w-full bg-[#4D160F] text-[#EFEAD7] py-3 rounded-full text-xs tracking-widest uppercase hover:opacity-90 transition">Ir a Pagar</button>
                     <button id="cart-back-btn" onclick="handleCartBack()" class="w-full bg-gray-100 text-gray-800 py-2.5 rounded-full text-xs tracking-widest uppercase hover:bg-gray-200 transition hidden">Regresar</button>
                 </div>
             </div>
@@ -718,7 +718,7 @@
                     <h1 class="text-3xl sm:text-5xl font-serif font-light tracking-wide">Haz espacio para algo nuevo.</h1>
                     <p class="text-gray-300 text-sm sm:text-base leading-relaxed">Descubre nuestra selección de moda, calzado y accesorios.</p>
                     <div class="pt-4 flex flex-wrap justify-center gap-4">
-                        <button onclick="loadCategoryProducts('temporada', event)" class="bg-amber-400 text-black px-8 py-3 rounded-full text-xs tracking-widest uppercase font-bold hover:bg-amber-300 transition shadow-lg">Ver Colección Navideña</button>
+                        <button onclick="loadCategoryProducts('temporada', event)" class="bg-[#4D160F] text-[#EFEAD7] px-8 py-3 rounded-full text-xs tracking-widest uppercase font-bold hover:opacity-90 transition shadow-lg">Ver Colección Navideña</button>
                         <button onclick="loadCategoryProducts('todo', event)" class="border border-white text-white px-8 py-3 rounded-full text-xs tracking-widest uppercase hover:bg-white hover:text-black transition">Explorar Todo</button>
                     </div>
                 </div>
@@ -1259,7 +1259,7 @@
                         <div class="mt-4 flex items-center justify-between"><span class="text-xl font-semibold">$${p.price} MXN</span><div class="flex items-center gap-2">${colorsHtml}<button type="button" onclick="shareProduct('${prodId}', '${encodeURIComponent(p.name)}', event)" class="w-8 h-8 rounded-full border border-gray-200 flex items-center justify-center text-gray-600 hover:text-black hover:border-gray-400 transition shrink-0" title="Compartir" aria-label="Compartir producto"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.6" y1="10.8" x2="15.4" y2="6.2"/><line x1="8.6" y1="13.2" x2="15.4" y2="17.8"/></svg></button></div>${sizesHtml}
                     </div>
                     <div>
-                        ${(p.details || '').trim() ? `<button onclick="window.location.href='?producto=${prodId}'" class="mt-3 w-full bg-white border border-black text-black py-2.5 rounded-full text-xs tracking-widest uppercase hover:bg-gray-100 transition">Ver detalles</button>` : ''}<button onclick="addDynamicToCart('${p.name}', ${p.price}, '${prodId}', '${_sizes.length===1 ? encodeURIComponent(_sizes[0]) : ''}', ${p.cost})" class="mt-4 w-full bg-black text-white py-3 rounded-full text-xs tracking-widest uppercase hover:bg-gray-800 transition">Añadir al Carrito</button>
+                        ${(p.details || '').trim() ? `<button onclick="window.location.href='?producto=${prodId}'" class="mt-3 w-full bg-white border border-black text-black py-2.5 rounded-full text-xs tracking-widest uppercase hover:bg-gray-100 transition">Ver detalles</button>` : ''}<button onclick="addDynamicToCart('${p.name}', ${p.price}, '${prodId}', '${_sizes.length===1 ? encodeURIComponent(_sizes[0]) : ''}', ${p.cost})" class="mt-4 w-full bg-[#4D160F] text-[#EFEAD7] py-3 rounded-full text-xs tracking-widest uppercase hover:opacity-90 transition">Añadir al Carrito</button>
                         ${adminControls}
                     </div>
                 </div>
