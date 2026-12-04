@@ -914,8 +914,8 @@
             const nacional = document.querySelector('input[name="shipping-method"][value="Envío Nacional"]');
             if (nacional) nacional.checked = true;
             applyShippingRules();
-            const _mm = document.getElementById('shipping-method-msg'); if (_mm) { _mm.textContent = 'Lo sentimos, envío local no disponible en tu código postal'; _mm.classList.remove('hidden'); }
             applyShippingRules();
+            const _mm = document.getElementById('shipping-method-msg'); if (_mm) { _mm.textContent = 'Lo sentimos, envío local no disponible en tu código postal'; _mm.classList.remove('hidden'); }
             updateCartUI();
         }
 
