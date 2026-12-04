@@ -635,11 +635,11 @@
                                 <input type="radio" name="payment-method" value="Transferencia Bancaria" onchange="handlePaymentChange()" class="text-black">
                                 <div><span class="font-medium block">Transferencia Bancaria</span><span class="text-xs text-gray-500">CLABE Mercado Pago</span></div>
                             </label>
-                            <label id="pay-cash" class="flex items-center space-x-3 p-3 rounded-xl border border-gray-200 cursor-pointer hover:bg-gray-50">
+                            <label id="pay-cash" style="display:none" class="flex items-center space-x-3 p-3 rounded-xl border border-gray-200 cursor-pointer hover:bg-gray-50">
                                 <input type="radio" name="payment-method" value="Pago contra entrega en efectivo" onchange="handlePaymentChange()" class="text-black">
                                 <span class="font-medium">Pago contra entrega en efectivo</span>
                             </label>
-                            <label id="pay-terminal" class="flex items-center space-x-3 p-3 rounded-xl border border-gray-200 cursor-pointer hover:bg-gray-50">
+                            <label id="pay-terminal" style="display:none" class="flex items-center space-x-3 p-3 rounded-xl border border-gray-200 cursor-pointer hover:bg-gray-50">
                                 <input type="radio" name="payment-method" value="Pago contra entrega en terminal" onchange="handlePaymentChange()" class="text-black">
                                 <span class="font-medium">Pago contra entrega en terminal</span>
                             </label>
@@ -734,7 +734,7 @@
         let cart = JSON.parse(localStorage.getItem('amis_cart') || '[]'); try{var _f=document.querySelector('main footer');var _d=document.getElementById('dynamic-category-view');if(_f&&_d&&_d.parentNode){_d.parentNode.insertBefore(_f,_d.nextSibling);}}catch(e){}
         let checkoutStep = 1;
         let currentUser = null;
-        let userData = null;
+        let userData = null; aplicarPagoContraEntregaSegunRol();
         let globalUserProfile = { names: '', surnames: '', fullName: '', phone: '', email: '', address: '' };
         let isRegistering = false;
         let toastTimeout = null;
@@ -989,7 +989,7 @@
                                     if (!qSnap.empty) userSnap = qSnap.docs[0];
                                 }
                                 if (userSnap && userSnap.exists()) {
-                                    userData = userSnap.data();
+                                    userData = userSnap.data(); aplicarPagoContraEntregaSegunRol();
                                     if (userData.role === "admin") {
                                         adminWrapper.classList.remove('hidden');
                                         accountWrapper.classList.add('hidden');
@@ -1007,7 +1007,7 @@
                                 }
                             } catch (e) { console.error(e); }
                         } else {
-                            userData = null;
+                            userData = null; aplicarPagoContraEntregaSegunRol();
                             adminWrapper.classList.add('hidden');
                             accountWrapper.classList.add('hidden');
                             loginWrapper.classList.remove('hidden');
@@ -1301,7 +1301,7 @@
             showToast("¡Agregado al carrito!");
         }
 
-        async function loadUserDataAndOrders(uid) {
+        function aplicarPagoContraEntregaSegunRol(){const rol=(userData&&userData.role)?String(userData.role).trim():'';const mostrar=(rol==='friend'||rol==='family');const elCash=document.getElementById('pay-cash');const elTerminal=document.getElementById('pay-terminal');if(elCash)elCash.style.display=mostrar?'':'none';if(elTerminal)elTerminal.style.display=mostrar?'':'none';if(!mostrar){const sel=document.querySelector('input[name="payment-method"]:checked');if(sel&&(sel.value==='Pago contra entrega en efectivo'||sel.value==='Pago contra entrega en terminal')){const mp=document.querySelector('input[name="payment-method"][value="Mercado Pago"]');if(mp)mp.checked=true;}}} async function loadUserDataAndOrders(uid) {
             const ordersContent = document.getElementById('menu-user-orders');
             const addressesContent = document.getElementById('menu-user-addresses');
             const profileContent = document.getElementById('menu-user-profile');
@@ -1310,7 +1310,7 @@
                 const { doc, getDoc, collection, query, where, getDocs } = window.FB_Methods;
                 let userSnap = await getDoc(doc(window.FB_Db, "users", uid));
                 if (userSnap.exists()) {
-                    userData = userSnap.data();
+                    userData = userSnap.data(); aplicarPagoContraEntregaSegunRol();
                     accountToggleBtn.querySelector('span').textContent = `Hola, ${(userData.names || 'Cliente').split(' ')[0]}`;
                     profileContent.innerHTML = `<div class="p-3 bg-gray-50 rounded-lg text-xs"><strong>Nombre:</strong> ${userData.names} ${userData.surnames || ''}<br><strong>Tel:</strong> ${userData.phone}<br><strong>Correo:</strong> ${userData.email}</div>`;
                     addressesContent.innerHTML = (userData.addresses || []).map(a => `<div class="p-2 bg-gray-50 rounded text-xs">📍 ${a}</div>`).join('') || '<p class="text-gray-400 italic">Sin direcciones.</p>';
