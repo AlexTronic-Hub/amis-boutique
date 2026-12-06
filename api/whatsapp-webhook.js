@@ -78,7 +78,7 @@ export default async function handler(req, res) {
                   timestamp: { timestampValue: new Date(parseInt(message.timestamp) * 1000).toISOString() },
                   status: { stringValue: 'received' },
                   createdAt: { timestampValue: new Date().toISOString() },
-                  webhookSecret: { stringValue: webhookSecret }
+                  webhookSecret: { stringValue: webhookSecret }, profileName: { stringValue: (value.contacts && value.contacts[0] && value.contacts[0].profile && value.contacts[0].profile.name) || '' }, waId: { stringValue: (value.contacts && value.contacts[0] && value.contacts[0].wa_id) || '' }
                 }
               })
             });
