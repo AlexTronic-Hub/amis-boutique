@@ -180,8 +180,7 @@
             <div style="width: 250px; background: #f9fafb; padding: 15px; border-radius: 8px; border: 1px solid #e5e7eb;">
                 <div style="display: flex; justify-content: space-between; margin-bottom: 5px; font-size: 13px; font-weight: bold;">
                     <span>Total a Pagar:</span>
-                    <span id="pdf-total-val" style="color: #047857;">$0 MXN</span>
-                </div>
+                    <span id="pdf-total-val" style="color: #047857;">$0 MXN</span></div><div id="pdf-credito-restante" style="display: none; justify-content: space-between; margin-top: 5px; font-size: 13px; font-weight: bold;"><span>Saldo restante:</span><span id="pdf-credito-restante-val" style="color: #B91C1C;">$0 MXN</span></div>
             </div>
         </div>
 
@@ -1393,8 +1392,8 @@
             document.getElementById('pdf-cliente-correo').textContent = d.clientEmail || 'No registrado';
             document.getElementById('pdf-envio-metodo').textContent = d.shipping;
             document.getElementById('pdf-envio-dir').textContent = d.clientAddress;
-            document.getElementById('pdf-pago-metodo').textContent = d.payment;
-            document.getElementById('pdf-total-val').textContent = d.total;
+            document.getElementById('pdf-pago-metodo').textContent = (d.credito && d.credito.activo) ? (d.payment ? d.payment + ' · A crédito' : 'A crédito') : d.payment;
+            document.getElementById('pdf-total-val').textContent = d.total; const totalCredito = parseFloat(String(d.total ?? '0').replace(/[^0-9.]/g, '')) || 0; const abonadoCredito = (d.credito && d.credito.activo && Array.isArray(d.credito.abonos)) ? d.credito.abonos.reduce((suma, abono) => suma + (parseFloat(String(abono.monto ?? '0').replace(/[^0-9.]/g, '')) || 0), 0) : 0; const elCreditoRestante = document.getElementById('pdf-credito-restante'); const elCreditoRestanteVal = document.getElementById('pdf-credito-restante-val'); if (elCreditoRestante && elCreditoRestanteVal) { if (d.credito && d.credito.activo) { elCreditoRestante.style.display = 'flex'; elCreditoRestanteVal.textContent = '$' + Math.max(totalCredito - abonadoCredito, 0).toFixed(2); } else { elCreditoRestante.style.display = 'none'; elCreditoRestanteVal.textContent = '$0 MXN'; } }
             document.getElementById('pdf-items-tbody').innerHTML = (d.items || []).map(i => `<tr><td style="padding:10px;border:1px solid #ddd;">${i.quantity}</td><td style="padding:10px;border:1px solid #ddd;">${i.name}</td><td style="padding:10px;border:1px solid #ddd;">${i.color}${i.size ? ' / ' + i.size : ''}</td><td style="padding:10px;border:1px solid #ddd;text-align:right;">$${i.price}</td><td style="padding:10px;border:1px solid #ddd;text-align:right;">$${i.price * i.quantity}</td></tr>`).join('');
         }
 
@@ -1464,7 +1463,7 @@ const AMIS_LOGO_B64 = "iVBORw0KGgoAAAANSUhEUgAAAWgAAADFCAAAAABcezeNAAAHi0lEQVR42
         agregar("\x1b\x21\x08");
         agregar("TOTAL: $ " + dinero(totalNum).padStart(10, " ") + "\n");
         agregar("\x1b\x21\x00");
-        agregar(String(d.payment || "PAGO").toUpperCase().slice(0, 12) + ": $ " + dinero(totalNum).padStart(10, " ") + "\n");
+        agregar(String(d.payment || "PAGO").toUpperCase().slice(0, 12) + ": $ " + dinero(totalNum).padStart(10, " ") + "\n"); if (d.credito && d.credito.activo) { const abonadoTicket = Array.isArray(d.credito.abonos) ? d.credito.abonos.reduce((suma, abono) => suma + (parseFloat(String(abono.monto ??'0').replace(/[^0-9.]/g, '')) || 0), 0) : 0; agregar("A CREDITO\n"); agregar("RESTANTE: $ " + dinero(Math.max(totalNum - abonadoTicket, 0)).padStart(10, "") + "\n"); }
         agregar("CAMBIO: $ " + dinero(0).padStart(10, " ") + "\n");
         agregar("--------------------------------\n");
         agregar("No. DE ARTICULOS: " + totalArticulos + "\n");
