@@ -94,37 +94,12 @@ export default async function handler(req, res) {
         for (const status of statuses) {
           if (!status || !status.id) continue;
           try {
-            const queryResponse = await fetch(`https://firestore.googleapis.com/v1/projects/amis-boutique/databases/(default)/documents:runQuery?key=${apiKey}`, {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({
-                structuredQuery: {
-                  from: [{ collectionId: 'whatsappMessages' }],
-                  where: {
-                    fieldFilter: {
-                      field: { fieldPath: 'waMessageId' },
-                      op: 'EQUAL',
-                      value: { stringValue: status.id }
-                    }
-                  },
-                  limit: 1
-                }
-              })
-            });
-            if (!queryResponse.ok) {
-              console.error('Error buscando documento en Firestore:', await queryResponse.text());
-              continue;
-            }
-            const results = await queryResponse.json();
-            const found = Array.isArray(results) ? results.find((r) => r.document && r.document.name) : null;
-            if (!found) continue;
-            const documentName = found.document.name;
-            const patchResponse = await fetch(`https://firestore.googleapis.com/v1/${documentName}?updateMask.fieldPaths=status&key=${apiKey}`, {
+            const patchResponse = await fetch(`https://firestore.googleapis.com/v1/projects/amis-boutique/databases/(default)/documents/whatsappMessages/${status.id}?updateMask.fieldPaths=status&updateMask.fieldPaths=webhookSecret&key=${apiKey}`, {
               method: 'PATCH',
               headers: { 'Content-Type': 'application/json' },
               body: JSON.stringify({
                 fields: {
-                  status: { stringValue: status.status }
+                  status: { stringValue: status.status }, webhookSecret: { stringValue: webhookSecret }
                 }
               })
             });
