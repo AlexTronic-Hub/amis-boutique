@@ -42,12 +42,12 @@ function getArrayField(fields, name) {
     .filter((item) => typeof item === 'string');
 }
 
-// Normaliza un teléfono mexicano a 12 dígitos con código de país 52.
-// Devuelve '' si no es válido (10 dígitos, o 12 dígitos empezando con 52).
+// Normaliza un teléfono mexicano a 13 dígitos con código de país 521.
+// Devuelve '' si no es válido (10 dígitos, o 12 dígitos empezando con 52, o 13 dígitos empezando con 521).
 function normalizePhone(rawPhone) {
   const digits = String(rawPhone || '').replace(/\D/g, '');
-  const withCountryCode = digits.length === 10 ? `52${digits}` : digits;
-  if (withCountryCode.length !== 12 || !withCountryCode.startsWith('52')) {
+  const withCountryCode = digits.length === 10 ? '521' + digits : digits.length === 12 && digits.startsWith('52') ? '521' + digits.slice(2) : digits.length === 13 && digits.startsWith('521') ? digits : digits;
+  if (withCountryCode.length !== 13 || !withCountryCode.startsWith('521')) {
     return '';
   }
   return withCountryCode;
