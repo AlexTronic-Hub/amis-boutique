@@ -1546,6 +1546,9 @@ function descargarPDFCarta(orderJson) {
             try {
                 await window.FB_Methods.updateDoc(window.FB_Methods.doc(window.FB_Db, "orders", docId), { status: nuevoEstatus });
                 showToast(`Estatus actualizado a: ${nuevoEstatus}`);
+                if (nuevoEstatus === 'Pagado') notificarPedido(docId, 'pagado');
+                else if (nuevoEstatus === 'Enviado') notificarPedido(docId, 'enviado');
+                else if (nuevoEstatus === 'Entregado') notificarPedido(docId, 'entregado');
             } catch (e) { showToast("Error al actualizar", "error"); }
         }
 
