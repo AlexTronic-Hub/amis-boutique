@@ -13,6 +13,17 @@ const EVENTOS = {
   entregado: 'pedido_entregado',
 };
 
+// Textos de las plantillas de Meta (mismo cuerpo que las plantillas
+// pedido_recibido, pago_confirmado, pedido_enviado y pedido_entregado
+// configuradas en Meta). Solo se usan para guardar en el chat del panel
+// el texto que recibió el cliente; el envío usa el nombre de la plantilla.
+const TEMPLATES = {
+  pedido_recibido: 'Hola {{1}}, ¡gracias por tu pedido en Amis Boutique! Tu folio es {{2}}. Te avisaremos cuando tu pago sea confirmado.',
+  pago_confirmado: 'Hola {{1}}, tu pago del pedido {{2}} fue confirmado. ¡Gracias por tu compra en Amis Boutique!',
+  pedido_enviado: 'Hola {{1}}, tu pedido {{2}} ya va en camino. ¡Gracias por comprar en Amis Boutique!',
+  pedido_entregado: 'Hola {{1}}, tu pedido {{2}} fue entregado. ¡Gracias por comprar en Amis Boutique!'
+};
+
 // Lee un campo de texto de la respuesta REST de Firestore.
 function getStringField(fields, name) {
   const value = fields?.[name];
@@ -148,6 +159,39 @@ export default async function handler(req, res) {
     }
 
     const messageId = metaData?.messages?.[0]?.id;
+
+    // Guarda el aviso enviado en whatsappMessages para que aparezca en el chat del panel de WhatsApp.
+    // Si falla, solo se registra en el log: el mensaje ya se envió y no debe fallar la respuesta
+    // ni impedir que el evento se marque como enviado.
+    try {
+      const webhookSecret = process.env.WHATSAPP_WEBHOOK_SECRET;
+      if (apiKey && webhookSecret && messageId) {
+        const renderedText = TEMPLATES[templateName]
+          .replace('{{1}}', () => String(clientName))
+          .replace('{{2}}', () => String(orderId));
+        const saveResponse = await fetch(`https://firestore.googleapis.com/v1/projects/amis-boutique/databases/(default)/documents/whatsappMessages?key=${apiKey}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            fields: {
+              phone: { stringValue: to },
+              direction: { stringValue: 'out' },
+              text: { stringValue: renderedText },
+              waMessageId: { stringValue: messageId },
+              timestamp: { timestampValue: new Date().toISOString() },
+              status: { stringValue: 'sent' },
+              createdAt: { timestampValue: new Date().toISOString() },
+              webhookSecret: { stringValue: webhookSecret }
+            }
+          })
+        });
+        if (!saveResponse.ok) {
+          console.error('Error creando documento en Firestore:', await saveResponse.text());
+        }
+      }
+    } catch (saveError) {
+      console.error('Error creando documento en Firestore:', saveError);
+    }
 
     // Marca el evento como enviado en el pedido.
     const nuevosAvisos = [...avisosEnviados, evento];
