@@ -34,6 +34,50 @@ export default async function handler(req, res) {
       }
     }
 
+    const { idToken } = body;
+
+    if (!idToken) {
+      return res.status(401).json({ ok: false, error: 'No autorizado' });
+    }
+
+    const apiKey = process.env.FIREBASE_WEB_API_KEY;
+
+    const authResponse = await fetch(
+      `https://identitytoolkit.googleapis.com/v1/accounts:lookup?key=${apiKey}`,
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ idToken }),
+      }
+    );
+
+    if (!authResponse.ok) {
+      return res.status(401).json({ ok: false, error: 'No autorizado' });
+    }
+
+    const authData = await authResponse.json().catch(() => null);
+    const uid = authData?.users?.[0]?.localId;
+
+    if (!uid) {
+      return res.status(401).json({ ok: false, error: 'No autorizado' });
+    }
+
+    const firestoreResponse = await fetch(
+      `https://firestore.googleapis.com/v1/projects/amis-boutique/databases/(default)/documents/users/${uid}?key=${apiKey}`,
+      {
+        headers: { Authorization: `Bearer ${idToken}` },
+      }
+    );
+
+    const firestoreData = firestoreResponse.ok
+      ? await firestoreResponse.json().catch(() => null)
+      : null;
+    const role = firestoreData?.fields?.role?.stringValue;
+
+    if (role !== 'admin') {
+      return res.status(403).json({ ok: false, error: 'Solo admin' });
+    }
+
     const { to, template, params, text } = body;
 
     if (!to) {
@@ -51,6 +95,7 @@ export default async function handler(req, res) {
 
     if (template) {
       const paramList = Array.isArray(params) ? params : params ? [params] : [];
+
       payload = {
         messaging_product: 'whatsapp',
         recipient_type: 'individual',
