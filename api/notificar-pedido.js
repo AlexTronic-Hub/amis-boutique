@@ -1,0 +1,179 @@
+// Endpoint de avisos automáticos de pedidos por WhatsApp.
+// Recibe { docId, evento } y envía la plantilla de WhatsApp
+// correspondiente al teléfono guardado en el pedido (colección orders).
+// Anti-duplicados: el campo avisosEnviados del pedido registra los
+// eventos ya enviados, para no mandar el mismo aviso dos veces.
+// No pide idToken ni verifica admin: solo manda al teléfono guardado
+// en el pedido y solo una vez por evento.
+
+const EVENTOS = {
+  recibido: 'pedido_recibido',
+  pagado: 'pago_confirmado',
+  enviado: 'pedido_enviado',
+  entregado: 'pedido_entregado',
+};
+
+// Lee un campo de texto de la respuesta REST de Firestore.
+function getStringField(fields, name) {
+  const value = fields?.[name];
+  if (!value) return '';
+  if (typeof value.stringValue === 'string') return value.stringValue;
+  if (value.integerValue !== undefined) return String(value.integerValue);
+  return '';
+}
+
+// Lee un campo arreglo de la respuesta REST de Firestore.
+function getArrayField(fields, name) {
+  const values = fields?.[name]?.arrayValue?.values;
+  if (!Array.isArray(values)) return [];
+  return values
+    .map((item) => item?.stringValue)
+    .filter((item) => typeof item === 'string');
+}
+
+// Normaliza un teléfono mexicano a 12 dígitos con código de país 52.
+// Devuelve '' si no es válido (10 dígitos, o 12 dígitos empezando con 52).
+function normalizePhone(rawPhone) {
+  const digits = String(rawPhone || '').replace(/\D/g, '');
+  const withCountryCode = digits.length === 10 ? `52${digits}` : digits;
+  if (withCountryCode.length !== 12 || !withCountryCode.startsWith('52')) {
+    return '';
+  }
+  return withCountryCode;
+}
+
+export default async function handler(req, res) {
+  // Cabeceras CORS (mismo patrón que api/enviar-pdf.js).
+  res.setHeader('Access-Control-Allow-Credentials', true);
+  res.setHeader('Access-Control-Allow-Origin', '*');
+  res.setHeader('Access-Control-Allow-Methods', 'GET,OPTIONS,PATCH,DELETE,POST,PUT');
+  res.setHeader(
+    'Access-Control-Allow-Headers',
+    'X-CSRF-Token, X-Requested-With, Accept, Accept-Version, Content-Length, Content-MD5, Content-Type, Date, X-Api-Version'
+  );
+
+  if (req.method === 'OPTIONS') {
+    return res.status(200).end();
+  }
+
+  if (req.method !== 'POST') {
+    return res.status(405).json({ ok: false, error: 'Método no permitido' });
+  }
+
+  try {
+    let body = req.body || {};
+    if (typeof body === 'string') {
+      try {
+        body = JSON.parse(body);
+      } catch {
+        body = {};
+      }
+    }
+
+    const { docId, evento } = body;
+    const templateName = EVENTOS[evento];
+    if (!docId || !templateName) {
+      return res.status(400).json({ ok: false, error: 'Datos incompletos' });
+    }
+
+    const apiKey = process.env.FIREBASE_WEB_API_KEY;
+    const token = process.env.WHATSAPP_TOKEN;
+    const phoneNumberId = process.env.WHATSAPP_PHONE_NUMBER_ID;
+    if (!apiKey || !token || !phoneNumberId) {
+      return res.status(500).json({
+        ok: false,
+        error: 'Faltan variables de entorno: FIREBASE_WEB_API_KEY, WHATSAPP_TOKEN y/o WHATSAPP_PHONE_NUMBER_ID',
+      });
+    }
+
+    // Lee el pedido con la API REST de Firestore.
+    const docUrl = `https://firestore.googleapis.com/v1/projects/amis-boutique/databases/(default)/documents/orders/${encodeURIComponent(docId)}?key=${apiKey}`;
+    const orderResponse = await fetch(docUrl);
+    if (!orderResponse.ok) {
+      return res.status(404).json({ ok: false, error: 'Pedido no encontrado' });
+    }
+
+    const orderData = await orderResponse.json().catch(() => ({}));
+    const fields = orderData.fields || {};
+    const orderId = getStringField(fields, 'orderId');
+    const clientName = getStringField(fields, 'clientName');
+    const clientPhone = getStringField(fields, 'clientPhone');
+
+    const to = normalizePhone(clientPhone);
+    if (!to) {
+      return res.status(400).json({ ok: false, error: 'Sin teléfono válido' });
+    }
+
+    // Anti-duplicados: no reenviar un evento ya registrado.
+    const avisosEnviados = getArrayField(fields, 'avisosEnviados');
+    if (avisosEnviados.includes(evento)) {
+      return res.status(200).json({ ok: true, yaEnviado: true });
+    }
+
+    // Envía la plantilla de WhatsApp con Meta (categoría Utilidad, es_MX).
+    const metaResponse = await fetch(
+      `https://graph.facebook.com/v21.0/${phoneNumberId}/messages`,
+      {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${token}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          messaging_product: 'whatsapp',
+          to,
+          type: 'template',
+          template: {
+            name: templateName,
+            language: { code: 'es_MX' },
+            components: [
+              {
+                type: 'body',
+                parameters: [clientName, orderId].map((value) => ({
+                  type: 'text',
+                  text: String(value),
+                })),
+              },
+            ],
+          },
+        }),
+      }
+    );
+
+    const metaData = await metaResponse.json().catch(() => ({}));
+    if (!metaResponse.ok) {
+      // No se marca el evento como enviado para poder reintentarlo después.
+      const metaError = metaData?.error?.message || metaData?.error || 'Error al enviar el mensaje de WhatsApp';
+      return res.status(502).json({ ok: false, error: metaError });
+    }
+
+    const messageId = metaData?.messages?.[0]?.id;
+
+    // Marca el evento como enviado en el pedido.
+    const nuevosAvisos = [...avisosEnviados, evento];
+    const patchResponse = await fetch(`${docUrl}&updateMask=avisosEnviados`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        fields: {
+          avisosEnviados: {
+            arrayValue: {
+              values: nuevosAvisos.map((value) => ({ stringValue: value })),
+            },
+          },
+        },
+      }),
+    });
+    if (!patchResponse.ok) {
+      console.error('No se pudo registrar el aviso en Firestore:', await patchResponse.text().catch(() => ''));
+    }
+
+    return res.status(200).json({ ok: true, messageId });
+  } catch (error) {
+    console.error('Error al enviar el aviso de pedido por WhatsApp:', error);
+    return res.status(500).json({
+      ok: false,
+      error: error.message || 'Error al enviar el aviso de pedido',
+    });
+  }
+}
