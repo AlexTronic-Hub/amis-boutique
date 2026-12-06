@@ -87,7 +87,7 @@ export default async function handler(req, res) {
     }
 
     const digits = String(to).replace(/\D/g, '');
-    const normalizedTo = digits.length === 10 ? `52${digits}` : digits;
+    const normalizedTo = digits.length === 10 ? '521' + digits : digits.length === 12 && digits.startsWith('52') ? '521' + digits.slice(2) : digits.length === 13 && digits.startsWith('521') ? digits : digits;
 
     if (!normalizedTo) {
       return res.status(400).json({ ok: false, error: 'El campo "to" no contiene un número válido' });
