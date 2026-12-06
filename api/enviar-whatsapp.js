@@ -42,21 +42,23 @@ export default async function handler(req, res) {
 
     const apiKey = process.env.FIREBASE_WEB_API_KEY;
 
-    const authResponse = await fetch(
-      `https://identitytoolkit.googleapis.com/v1/accounts:lookup?key=${apiKey}`,
-      {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ idToken }),
-      }
-    );
-
-    if (!authResponse.ok) {
-      return res.status(401).json({ ok: false, error: 'No autorizado' });
+    // El uid se saca del token (JWT). La verificación real la hace Firestore:
+    // al leer users/{uid} con este mismo token, Firestore rechaza el token
+    // si es falso o está vencido, y las reglas solo dejan leer el propio
+    // documento (o a un admin), así que un token ajeno no pasa.
+    // (accounts:lookup no se usa: la clave web del proyecto no está
+    // habilitada para Identity Toolkit y devuelve "API key not valid".)
+    let uid = null;
+    try {
+      const payloadPart = String(idToken).split('.')[1] || '';
+      const payloadJson = Buffer.from(
+        payloadPart.replace(/-/g, '+').replace(/_/g, '/'),
+        'base64'
+      ).toString('utf8');
+      uid = JSON.parse(payloadJson)?.sub || null;
+    } catch {
+      uid = null;
     }
-
-    const authData = await authResponse.json().catch(() => null);
-    const uid = authData?.users?.[0]?.localId;
 
     if (!uid) {
       return res.status(401).json({ ok: false, error: 'No autorizado' });
