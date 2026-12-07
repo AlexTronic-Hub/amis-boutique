@@ -1,4 +1,4 @@
-// Envía un archivo por WhatsApp (imagen, PDF o audio) desde el panel del admin.
+// Envía un archivo por WhatsApp (imagen, PDF, audio o sticker) desde el panel del admin.
 // El archivo NO se guarda en Firebase: se sube a Meta y se envía con su media id.
 // Verificación de admin igual que en enviar-whatsapp.js: uid del idToken JWT y
 // lectura de users/{uid} por Firestore REST, exige role === 'admin'.
@@ -9,6 +9,7 @@ const WHATSAPP_TOKEN = process.env.WHATSAPP_TOKEN;
 const WHATSAPP_PHONE_NUMBER_ID = process.env.WHATSAPP_PHONE_NUMBER_ID;
 
 const MAX_FILE_BYTES = 4 * 1024 * 1024;
+const MAX_STICKER_BYTES = 100 * 1024;
 
 function decodeJwtPayload(token) {
   const parts = token.split('.');
@@ -23,7 +24,7 @@ export default async function handler(req, res) {
     return res.status(405).json({ error: 'Método no permitido' });
   }
   try {
-    const { idToken, to, fileBase64, fileName, mimeType, caption } = req.body || {};
+    const { idToken, to, fileBase64, fileName, mimeType, caption, mediaType: mediaTypePedido } = req.body || {};
     if (!idToken) {
       return res.status(401).json({ error: 'No autenticado' });
     }
@@ -55,7 +56,12 @@ export default async function handler(req, res) {
     }
 
     let mediaType = 'document';
-    if (mimeType.startsWith('image/')) {
+    if (mediaTypePedido === 'sticker') {
+      if (mimeType !== 'image/webp') {
+        return res.status(400).json({ error: 'El sticker debe ser una imagen WebP.' });
+      }
+      mediaType = 'sticker';
+    } else if (mimeType.startsWith('image/')) {
       mediaType = 'image';
     } else if (mimeType.startsWith('audio/')) {
       mediaType = 'audio';
@@ -69,6 +75,9 @@ export default async function handler(req, res) {
     }
     if (fileBuffer.length > MAX_FILE_BYTES) {
       return res.status(400).json({ error: 'El archivo es muy pesado, máximo 4 MB' });
+    }
+    if (mediaType === 'sticker' && fileBuffer.length > MAX_STICKER_BYTES) {
+      return res.status(400).json({ error: 'El sticker supera los 100 KB que permite Meta.' });
     }
 
     // Normalizar el teléfono igual que en enviar-whatsapp.js.
@@ -117,6 +126,8 @@ export default async function handler(req, res) {
       };
     } else if (mediaType === 'audio') {
       messageBody = { type: 'audio', audio: { id: mediaId } };
+    } else if (mediaType === 'sticker') {
+      messageBody = { type: 'sticker', sticker: { id: mediaId } };
     } else {
       messageBody = { type: 'document', document: { id: mediaId, filename: fileName } };
     }
