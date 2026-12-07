@@ -3,8 +3,8 @@
 // Verificación de admin igual que en enviar-whatsapp.js: uid del idToken JWT y
 // lectura de users/{uid} por Firestore REST, exige role === 'admin'.
 
-const FIREBASE_API_KEY = process.env.FIREBASE_API_KEY;
-const FIREBASE_PROJECT_ID = process.env.FIREBASE_PROJECT_ID;
+const FIREBASE_WEB_API_KEY = process.env.FIREBASE_WEB_API_KEY;
+// Verificación igual que en enviar-whatsapp.js (proyecto amis-boutique).
 const WHATSAPP_TOKEN = process.env.WHATSAPP_TOKEN;
 const WHATSAPP_PHONE_NUMBER_ID = process.env.WHATSAPP_PHONE_NUMBER_ID;
 
@@ -43,7 +43,7 @@ export default async function handler(req, res) {
     }
 
     const userRes = await fetch(
-      `https://firestore.googleapis.com/v1/projects/${FIREBASE_PROJECT_ID}/databases/(default)/documents/users/${uid}?key=${FIREBASE_API_KEY}`
+      `https://firestore.googleapis.com/v1/projects/amis-boutique/databases/(default)/documents/users/${uid}?key=${FIREBASE_WEB_API_KEY}`, { headers: { Authorization: 'Bearer ' + idToken } }
     );
     if (!userRes.ok) {
       return res.status(401).json({ error: 'No se pudo verificar el usuario' });
