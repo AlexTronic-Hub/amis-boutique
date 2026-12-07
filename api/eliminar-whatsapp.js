@@ -7,41 +7,72 @@
 // 2) Pide a Meta borrar el mensaje para todos (DELETE /v21.0/{messageId}).
 //    Si Meta lo rechaza, no se borra nada y se devuelve su error.
 // 3) Solo si Meta acepta, borra el documento de 'whatsappMessages'.
-module.exports = async (req, res) => {
+// Nota: el proyecto usa "type": "module" en package.json, por eso este
+// endpoint es ESM (export default) y no CommonJS (module.exports).
+export default async function handler(req, res) {
+  // Cabeceras CORS
+  res.setHeader('Access-Control-Allow-Credentials', true);
   res.setHeader('Access-Control-Allow-Origin', '*');
-  res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
-  res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
-  if (req.method === 'OPTIONS') return res.status(200).end();
+  res.setHeader('Access-Control-Allow-Methods', 'GET, OPTIONS, PATCH, DELETE, POST, PUT');
+  res.setHeader('Access-Control-Allow-Headers', 'X-CSRF-Token, X-Requested-With, Accept, Accept-Version, Content-Length, Content-MD5, Content-Type, Date, X-Api-Version');
+  if (req.method === 'OPTIONS') {
+    res.status(200).end();
+    return;
+  }
   if (req.method !== 'POST') {
-    return res.status(405).json({ ok: false, error: 'Método no permitido. Usa POST.' });
+    return res.status(405).json({ ok: false, error: 'Método no permitido' });
+  }
+  const token = process.env.WHATSAPP_TOKEN;
+  if (!token) {
+    return res.status(500).json({ ok: false, error: 'Falta la variable de entorno WHATSAPP_TOKEN' });
   }
   try {
-    const body = req.body || {};
+    let body = req.body || {};
+    if (typeof body === 'string') {
+      try {
+        body = JSON.parse(body);
+      } catch {
+        body = {};
+      }
+    }
     const { idToken, messageId, docId } = body;
-    if (!idToken || !messageId) {
-      return res.status(400).json({ ok: false, error: 'Faltan idToken o messageId.' });
+    if (!idToken) {
+      return res.status(401).json({ ok: false, error: 'No autorizado' });
     }
-    const parts = idToken.split('.');
-    if (parts.length !== 3) {
-      return res.status(401).json({ ok: false, error: 'Token inválido.' });
+    if (!messageId) {
+      return res.status(400).json({ ok: false, error: 'Falta messageId.' });
     }
-    const payload = JSON.parse(Buffer.from(parts[1], 'base64').toString('utf8'));
-    const uid = payload.user_id || payload.sub;
+    const apiKey = process.env.FIREBASE_WEB_API_KEY;
+    // El uid se saca del token (JWT). La verificación real la hace Firestore:
+    // al leer users/{uid} con este mismo token, Firestore rechaza el token
+    // si es falso o está vencido, y las reglas solo dejan leer el propio
+    // documento (o a un admin), así que un token ajeno no pasa.
+    // (accounts:lookup no se usa: la clave web del proyecto no está
+    // habilitada para Identity Toolkit y devuelve "API key not valid".)
+    let uid = null;
+    try {
+      const payloadPart = String(idToken).split('.')[1] || '';
+      const payloadJson = Buffer.from(
+        payloadPart.replace(/-/g, '+').replace(/_/g, '/'),
+        'base64'
+      ).toString('utf8');
+      uid = JSON.parse(payloadJson)?.sub || null;
+    } catch {
+      uid = null;
+    }
     if (!uid) {
-      return res.status(401).json({ ok: false, error: 'Token inválido.' });
+      return res.status(401).json({ ok: false, error: 'No autorizado' });
     }
-    const userRes = await fetch(`https://firestore.googleapis.com/v1/projects/amis-boutique/databases/(default)/documents/users/${uid}`, { headers: { Authorization: `Bearer ${idToken}` } });
-    if (!userRes.ok) {
-      return res.status(401).json({ ok: false, error: 'No se pudo verificar el usuario.' });
-    }
-    const userDoc = await userRes.json();
-    const role = userDoc.fields && userDoc.fields.role && userDoc.fields.role.stringValue;
+    const firestoreResponse = await fetch(
+      `https://firestore.googleapis.com/v1/projects/amis-boutique/databases/(default)/documents/users/${uid}`,
+      { headers: { Authorization: `Bearer ${idToken}` } }
+    );
+    const firestoreData = firestoreResponse.ok
+      ? await firestoreResponse.json().catch(() => null)
+      : null;
+    const role = firestoreData?.fields?.role?.stringValue;
     if (role !== 'admin') {
-      return res.status(403).json({ ok: false, error: 'Solo un administrador puede eliminar mensajes de WhatsApp.' });
-    }
-    const token = process.env.WHATSAPP_TOKEN;
-    if (!token) {
-      return res.status(500).json({ ok: false, error: 'Falta configurar WHATSAPP_TOKEN en Vercel.' });
+      return res.status(403).json({ ok: false, error: 'Solo admin' });
     }
     const metaRes = await fetch(`https://graph.facebook.com/v21.0/${encodeURIComponent(messageId)}`, { method: 'DELETE', headers: { Authorization: `Bearer ${token}` } });
     const metaText = await metaRes.text();
@@ -69,4 +100,4 @@ module.exports = async (req, res) => {
     console.error('Error en eliminar-whatsapp:', err);
     return res.status(500).json({ ok: false, error: 'Error interno del servidor.' });
   }
-};
+}
