@@ -394,6 +394,8 @@
                                                 <span class="text-gray-600">Precio Público (+50%):</span>
                                                 <span id="new-prod-final-price-preview" class="font-bold text-emerald-700 text-xs">$0 MXN</span>
                                             </div>
+                                            <label class="flex items-center gap-2 text-[11px] font-bold pt-1"><input type="checkbox" id="new-prod-precio-personalizado-check" onchange="document.getElementById('new-prod-precio-personalizado-wrap').classList.toggle('hidden',!this.checked)"> Precio personalizado de venta</label>
+                                            <div id="new-prod-precio-personalizado-wrap" class="hidden"><input type="number" id="new-prod-precio-personalizado" placeholder="Precio de venta (ej. 299)" class="w-full p-1.5 border border-emerald-300 rounded text-xs bg-white font-semibold"></div>
                                         </div>
 
                                         <select id="new-prod-cat" class="w-full p-2 border rounded-md text-xs bg-white">
@@ -1163,7 +1165,7 @@
             const category = document.getElementById('new-prod-cat').value;
             if (!name || !costVal) { showToast("Ingresa nombre y costo.", "error"); return; }
             const cost = Number(costVal);
-            const price = calcularPrecioBoutique(cost);
+            let price = calcularPrecioBoutique(cost); const _precioPersCheck=document.getElementById('new-prod-precio-personalizado-check'); if(_precioPersCheck&&_precioPersCheck.checked){ const _precioPers=Number((document.getElementById('new-prod-precio-personalizado')||{}).value); if(!_precioPers||_precioPers<=0){ showToast("Ingresa el precio personalizado de venta.", "error"); return; } price=_precioPers; }
             const colorRows = document.querySelectorAll('.color-row');
             let colors = [];
             let images = [];
